@@ -15,7 +15,9 @@ css/styles.css        Estilos. Arriba de todo están las variables de color y ti
 js/config.js          WhatsApp, Facebook y datos del Google Form  ← los datos que cambian están acá
 js/main.js            Links de WhatsApp y Facebook, cinta de oficios, sierras, sol de "Cómo funciona", botón flotante
 js/mapa.js            Mapa de "Dónde estamos" (Leaflet)
-js/alta.js            Formulario de sumate.html: valida y envía al Google Form
+js/alta.js            Formulario de sumate.html: valida y envía a api/alta.js
+api/alta.js           Función de Vercel: pasa el alta al Google Form y avisa si Google la aceptó
+vendor/leaflet/       Leaflet 1.9.4, la librería del mapa (copia local, sin cambios)
 docs/                 Guía de marca y tokens: leer antes de diseñar algo nuevo
 img/logo.svg          Logo (la A serrana)
 img/favicon.svg       Ícono de la pestaña (logo sobre círculo azul)
@@ -47,17 +49,17 @@ El formulario está en su propia página, `sumate.html`. A él llevan "Soy traba
 y el botón "Quiero sumarme" de la sección `#trabajadores` de la portada.
 Si cambiás el header o el footer, cambialos en las dos páginas (`index.html` y `sumate.html`).
 
-El formulario manda las respuestas al Google Form de siempre con `fetch()`,
+El formulario manda las respuestas con `fetch()` a `api/alta.js`, que las pasa al Google Form de siempre,
 así caen en la hoja "Respuestas de alta" y la app de gestión crea al trabajador como Pendiente.
 Todo lo del Google Form está en `js/config.js`:
 
-- `FORM_ACTION` (adónde se envía) y `FORM_PUBLICO` (el formulario común, de respaldo).
+- `FORM_PUBLICO` (el formulario común, de respaldo). La dirección de envío está en `api/alta.js`: si cambiás de Google Form, cambiá las dos.
 - `FORM_CAMPOS`: el código `entry.` de cada pregunta.
 - `FORM_RUBROS` (desplegable "Oficio principal"), `FORM_TRAMOS` (chips de localidades) y `FORM_OFICIOS_CON_MATRICULA`.
 - "Otros" es texto libre: en el Google Form la pregunta "Otros oficios" tiene que ser de tipo **Respuesta corta**.
 
 **Si cambiás una pregunta u opción en el Google Form, cambiala también en `config.js`, letra por letra.**
-Si no coinciden, Google descarta la respuesta sin avisar (y la landing igual muestra "¡Listo!").
+Si no coinciden, Google rechaza la respuesta y la landing muestra "No pudimos enviar tus datos".
 Para ver los códigos `entry.`: abrí el Google Form, "Ver código fuente" y buscá `entry.`.
 
 ## Facebook
@@ -85,6 +87,10 @@ python -m http.server 5500
 ```
 
 y entrá a http://localhost:5500
+
+Así se ve todo, pero el formulario de alta no envía: `api/alta.js` solo funciona en Vercel (o con `vercel dev`).
+En GitHub Pages y Netlify tampoco: ahí habría que adaptarlo.
+Ojo: también en las vistas previas de Vercel, un envío completo llega al Google Form real.
 
 ## Publicar
 

@@ -53,12 +53,13 @@ const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61562444867883";
 
    ¡OJO! Las opciones de abajo tienen que ser IGUALES, letra por letra
    (tildes, mayúsculas y comas), a las del Google Form. Si no coinciden,
-   Google descarta la respuesta entera sin avisar. Si cambiás una opción
+   Google rechaza la respuesta entera y la persona ve el aviso de error. Si cambiás una opción
    en el Google Form, cambiala también acá.
 */
 
-// Dirección a la que se mandan las respuestas (termina en /formResponse)
-const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLScAekNS8ABDVobP8eklaVd2Vm4YQK9P3HWnzALeqefobJh5tw/formResponse";
+// Adónde manda los datos la landing: nuestra función api/alta.js, que se los pasa a Google
+// y nos dice si los aceptó. La dirección del Google Form para enviar está en ese archivo.
+const FORM_ENVIO = "/api/alta";
 
 // El Google Form común, por si falla el envío desde la landing
 const FORM_PUBLICO = "https://docs.google.com/forms/d/e/1FAIpQLScAekNS8ABDVobP8eklaVd2Vm4YQK9P3HWnzALeqefobJh5tw/viewform";
