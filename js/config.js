@@ -109,8 +109,11 @@ const FORM_RUBROS = [
       "Computadoras y notebooks", "Televisores", "Celulares",
       "Pequeños electrodomésticos", "Cocinas y hornos",
       "Calefactores y estufas", "Internet y wifi", "Cámaras y alarmas",
-      "Portones automáticos", "Bicicletas",
       "Motosierras, motoguadañas y cortadoras de pasto"],   // ← es UNA sola opción
+  },
+  {
+    categoria: "Vehículos",
+    oficios: ["Mecánica de autos", "Mecánica de motos", "Bicicletería"],
   },
   {
     categoria: "Hogar y servicios generales",
