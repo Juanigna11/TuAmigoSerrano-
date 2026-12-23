@@ -35,13 +35,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito+Sans:wght@400;600;700&display=swap">
 
   <!-- Leaflet: la librería del mapa de "Dónde estamos" -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- defer: los scripts se ejecutan cuando terminó de cargar el HTML, en este orden -->
   <script src="js/config.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="js/mapa.js" defer></script>
 </head>
 <body>
@@ -328,7 +328,7 @@
     <!-- =====================================================
          6. DÓNDE ESTAMOS: lista de pueblos + mapa real
          Mapa estándar de OpenStreetMap (estilo "OpenStreetMap Carto"),
-         dibujado con la librería Leaflet (se carga desde cdnjs, ver <head>).
+         dibujado con la librería Leaflet (está en vendor/leaflet, ver <head>).
          Los pueblos y la interacción están en js/mapa.js.
          La lista de pueblos funciona también sin mapa (por ejemplo, si
          la persona no tiene conexión para cargar las imágenes del mapa).
@@ -449,7 +449,7 @@
           </details>
           <details class="pregunta">
             <summary>¿Cómo saben que son de confianza?</summary>
-            <p>Hablamos con cada trabajador, le pedimos fotos de sus trabajos y llamamos a un cliente que lo recomienda. Después de cada trabajo, los vecinos lo califican.</p>
+            <p>Hablamos con cada trabajador y llamamos a un cliente que lo recomienda. Después de cada trabajo, los vecinos lo califican.</p>
           </details>
           <details class="pregunta">
             <summary>¿Cuánto tardan en responder?</summary>

@@ -739,14 +739,14 @@ a {
 }
 
 /* La sección entera en verde serrano: el bloque de color de la marca.
-   Títulos en blanco y verde loma, chips blancos con texto verde. */
+   Títulos en blanco y celeste niebla (se lee mejor que el verde loma), chips blancos con texto verde. */
 .seccion--verde {
   background: var(--verde-serrano);
   color: var(--celeste-niebla);
   --foco: var(--amarillo-sol);       /* el contorno de teclado se tiene que ver sobre verde */
 }
 .seccion--verde h2 { color: var(--blanco); }
-.seccion--verde .rubros__grupo h3 { color: var(--verde-loma); }
+.seccion--verde .rubros__grupo h3 { color: var(--celeste-niebla); }
 .seccion--verde .rubros__mas { color: var(--celeste-niebla); }
 .seccion--verde .etiqueta {
   border-color: var(--blanco);
@@ -930,6 +930,8 @@ a {
   border-color: var(--color-tramo);
   color: var(--blanco);
 }
+/* El verde del tramo Norte es claro: el texto blanco no se leía bien */
+.tramo--norte .chip-pueblo[aria-pressed="true"] { color: var(--azul-profundo); }
 
 /* El mapa */
 .zona__marco {

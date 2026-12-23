@@ -4,7 +4,7 @@
    1. Arma el desplegable de oficios y los chips de localidades con las listas de config.js
    2. Muestra "Matrícula" solo si el oficio principal la pide
    3. Valida todo en el navegador y marca cada error al lado del campo
-   4. Envía las respuestas al Google Form con fetch()
+   4. Envía las respuestas con fetch() a /api/alta, que se las pasa al Google Form
    5. Muestra "¡Listo!" o, si falla, otras formas de mandar los datos
 
    CÓMO FUNCIONA EL ENVÍO (la parte de "consumir una API")
@@ -13,26 +13,29 @@
    .../formResponse. Cuando alguien lo completa en Google, el navegador
    le manda un POST con pares "código = respuesta", por ejemplo
    entry.454062258 = "Juan Pérez". Nosotros hacemos lo mismo desde la
-   landing, con nuestro propio diseño:
+   landing, con nuestro propio diseño, en dos pasos:
 
-   - FormData: una "bolsa" de pares nombre/valor, como los campos de un
-     formulario. Con append() se puede repetir el mismo nombre: así se
+     esta página  →  /api/alta (nuestra función en Vercel)  →  Google
+
+   ¿Por qué no directo a Google? Porque Google no autoriza a otras
+   páginas a LEER sus respuestas (no manda el permiso llamado CORS), y
+   nunca sabríamos si guardó los datos. Esa regla es solo de los
+   navegadores: un servidor sí puede leerla. Ver api/alta.js.
+
+   - URLSearchParams: una lista de pares nombre/valor, como los campos de
+     un formulario. Con append() se puede repetir el mismo nombre: así se
      mandan las casillas múltiples (una vez por cada localidad).
      "Otros" es texto libre: va como una sola respuesta.
 
-   - fetch(url, { method: "POST", body: datos }): manda la bolsa a Google.
+   - fetch(url, { method: "POST", body: datos }): manda los datos.
 
-   - mode: "no-cors": Google no autoriza a otras páginas a LEER sus
-     respuestas (no manda el permiso llamado CORS). Con "no-cors" el
-     navegador igual entrega los datos, pero nos devuelve una respuesta
-     "opaca": no podemos saber si Google la aceptó.
-     Por eso validamos TODO antes de enviar: si una opción no coincide
-     letra por letra o falta algo obligatorio, Google la descarta en
-     silencio y nunca nos enteraríamos.
+   - respuesta.ok: es true si el código está entre 200 y 299. Ojo: fetch
+     solo "tira error" (catch) si no pudo salir el pedido, por ejemplo sin
+     conexión. Si el servidor contesta "400, está mal", no tira nada: por
+     eso hay que mirar respuesta.ok.
 
-   - fetch solo "tira error" (catch) si no pudo salir el pedido: sin
-     conexión, por ejemplo. En ese caso ofrecemos WhatsApp y el Google
-     Form común, sin borrar lo que la persona escribió.
+   - Si algo falla ofrecemos WhatsApp y el Google Form común, sin borrar
+     lo que la persona escribió.
    ========================================================= */
 
 const formAlta = document.getElementById("form-alta");
@@ -148,13 +151,19 @@ if (formAlta) {
   /* ---------- 3. Validación ---------- */
 
   /**
-   * Deja solo los números, saca el 0 del principio y devuelve
-   * el número si quedan 10 dígitos; si no, devuelve null.
-   * "0 3543 12-3456" → "3543123456"
+   * Deja solo los números, saca +54, 9, 0 y 15, y devuelve el número
+   * si quedan 10 dígitos; si no, devuelve null.
+   * "0 3543 12-3456"      → "3543123456"
+   * "+54 9 3543 12-3456"  → "3543123456"
+   * "0351 15 123-4567"    → "3511234567"
    */
   function limpiarTelefono(texto) {
     let numeros = texto.replace(/\D/g, "");          // \D = todo lo que NO es un dígito
-    if (numeros.startsWith("0")) numeros = numeros.slice(1);
+    numeros = numeros.replace(/^0+/, "");
+    if (numeros.length > 10) numeros = numeros.replace(/^54/, "");              // código de Argentina
+    if (numeros.length > 10) numeros = numeros.replace(/^9/, "").replace(/^0/, ""); // el 9 de celular
+    // El 15 va después de la característica, que tiene 2, 3 o 4 números. $1 = la característica
+    if (numeros.length === 12) numeros = numeros.replace(/^(11|\d{3}|\d{4})15/, "$1");
     return numeros.length === 10 ? numeros : null;
   }
 
@@ -254,7 +263,7 @@ if (formAlta) {
   }
 
   function armarDatos() {
-    const datos = new FormData();
+    const datos = new URLSearchParams();
     datos.append(FORM_CAMPOS.nombre, campos.nombre.value.trim());
     datos.append(FORM_CAMPOS.whatsapp, limpiarTelefono(campos.whatsapp.value));
     datos.append(FORM_CAMPOS.oficio, selectOficio.value);
@@ -310,11 +319,12 @@ if (formAlta) {
     botonEnviar.textContent = "Enviando…";
 
     try {
-      // await: espera a que el pedido salga antes de seguir con la línea de abajo
-      await fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: armarDatos() });
+      // await: espera la respuesta antes de seguir con la línea de abajo
+      const respuesta = await fetch(FORM_ENVIO, { method: "POST", body: armarDatos() });
+      if (!respuesta.ok) throw new Error("El servidor contestó " + respuesta.status);
       mostrarListo();
     } catch (error) {
-      // No se pudo mandar (sin conexión, por ejemplo). Lo escrito queda como estaba.
+      // Sin conexión, o Google rechazó los datos. Lo escrito queda como estaba.
       console.error("No se pudo enviar el formulario de alta:", error);
       avisoFallo.hidden = false;
       botonEnviar.disabled = false;
